@@ -486,7 +486,10 @@ export default function Homepage({ lang: externalLang, setLang: externalSetLang 
                     <div className="ledger-head">
                       {card.picture && <img className="ledger-logo" src={card.picture} alt="" loading="lazy" />}
                       <h3 className="ledger-title">{card.title}</h3>
-                      <span className="ledger-duration">{card.duration}</span>
+                      <span className="ledger-duration">
+                        {card.duration}
+                        {card.link && <span aria-hidden="true" style={{ marginInlineStart: 6, opacity: 0.75 }}>↗</span>}
+                      </span>
                     </div>
                     <p className="ledger-desc">{card.desc}</p>
                   </Tag>
