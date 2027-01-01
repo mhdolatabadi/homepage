@@ -20,7 +20,7 @@ A backend-leaning full-stack developer (Node.js/Nest.js, Vue/React) and computer
 
 ## Operating Context
 
-Single-page personal site, bilingual EN/FA with full RTL support and a manual language toggle (no auto-detection). Content is organized into: hero/intro, Education, Work experience, Student works, Skills/interests, and a Contact footer with email + social links.
+Personal portfolio with bilingual EN/FA content, full RTL support, and a manual language toggle (no auto-detection). The home view covers the hero, Education, Work experience, Student works, Skills/interests, and Contact. Separate hash-routed views cover Applications and 3D-printed pieces for sale.
 
 ## Capabilities and Constraints
 
@@ -28,6 +28,7 @@ Single-page personal site, bilingual EN/FA with full RTL support and a manual la
 - Bilingual content lives in a single in-file dictionary (`DICT.en` / `DICT.fa`) in `src/Homepage.jsx` — both languages must stay in sync in meaning, even if wording is tightened during the redesign.
 - Real content only: no placeholder/lorem-ipsum sections. Card entries (schools, employers, student projects) are factual with real dates and, where applicable, real links — these facts must be preserved; wording may be tightened but claims/dates/links must not be invented or altered.
 - Real assets already on hand — see Evidence on Hand.
+- Rhythmo has confirmed copy, current official artwork, and a public product link. Layeh is a local 3D-print quoting MVP marked as in development. The sale-item showcase starts as an empty framework until real product photos and details are supplied.
 - The user explicitly disliked the prior dark-navy/gold/celestial visual identity (Three.js galaxy hero) — treat it as anti-reference, not a constraint to preserve.
 - The user flagged the profile photo as "too small" and wants a stronger visual presence in the hero — a durable signal for the new-work visual direction, not just a pixel tweak.
 
@@ -40,6 +41,7 @@ Single-page personal site, bilingual EN/FA with full RTL support and a manual la
 ## Evidence on Hand
 
 - Real profile photo: `public/profile-picture.jpg`.
+- Rhythmo feature graphic: `public/rhythmo-feature.png`.
 - Real institution/employer logos: `public/sharif.svg`, `public/sampad.svg`, `public/weblite.svg`, `public/sahab.jpeg`, and event logos (`hardwar2.jpg`, `gamein.jpeg`, `datadays.jpeg`, `loc.jpeg`, `wss.jpg`, `aic.jpg`).
 - Real, dated resume content (education, work, six student projects, three skills blurbs) in both EN and FA — see `DICT` in `src/Homepage.jsx`. No testimonials, press, or case studies exist; do not fabricate any.
 

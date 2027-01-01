@@ -1,9 +1,14 @@
 # Homepage
 
-Personal site — [mhdolatabadi.ir](https://mhdolatabadi.ir)
+Personal portfolio — [mhdolatabadi.ir](https://mhdolatabadi.ir), in English and Persian.
 
-A dark, single-page CV with a GPU-shaded spiral galaxy behind the hero,
-in English and Persian.
+The page uses a calm, dark violet palette, a softly glowing portrait, confident
+type, and a compact resume layout. It keeps the existing factual education,
+work, student-project, skills, and contact content. The Applications view
+features Rhythmo and the Layeh 3D-print quoting MVP; the 3D Prints view is a
+starter showcase for items offered for sale.
+The home page links to separate Applications and 3D Prints views using hash
+routes, so direct navigation works on static hosting too.
 
 ## Run
 
@@ -16,42 +21,19 @@ npm run build
 
 ## Structure
 
-```
+```text
 src/
-  Homepage.jsx   the whole site: content, 3D scene, styles
+  Homepage.jsx   bilingual content, layout, and styles
   App.js         renders <Homepage />
   index.js       React entry
-  index.css      resets only
-public/           images referenced by Homepage.jsx (paths in the IMG object)
+  index.css      global reset and page background
+public/          portrait, organization/project images, and Rhythmo artwork
 ```
 
-## Editing content
+Content lives in `src/Homepage.jsx`. The `DICT.en` and `DICT.fa` entries keep
+the two languages together; the language control also updates page direction
+for RTL. `IMG` maps images from `public/`, and `SOCIALS` plus `EMAIL` define
+contact links.
 
-Everything lives in `src/Homepage.jsx`:
-
-- `DICT.en` / `DICT.fa` — every string, in both languages. Add a card to a
-  section's `cards` array and it appears with a scroll reveal automatically.
-- `IMG` — image paths, served from `public/`.
-- `SOCIALS`, `EMAIL` — footer links.
-- `C` — the colour palette (night lapis + gold).
-
-The language button in the nav swaps `DICT` and flips the page to RTL with
-`Vazirmatn`. English is the default.
-
-## The galaxy
-
-`Homepage.jsx` builds a `THREE.Points` cloud of 16,000 stars driven by a custom
-shader. Angular speed falls off with radius, so the arms wind up and shear
-instead of spinning rigidly. A slower nebula layer, a pulsing core and a fixed
-star field sit behind it. Everything honours `prefers-reduced-motion`, and the
-scene is disposed on unmount.
-
-Tuning knobs, all near the top of the scene effect: `COUNT`, `BRANCHES`,
-`RADIUS`, `uSize`, and the `speed` multiplier in the vertex shader.
-
-## Notes
-
-- Text over the galaxy sits on a direction-aware scrim plus layered text
-  shadows — if you brighten the scene, check the hero copy still reads.
-- Images in `public/` are compressed for their render size; re-compress if you
-  swap them (`profile-picture.jpg` renders at 108px).
+The hero's glow is CSS only. Motion respects `prefers-reduced-motion` and the
+resume reveals as visitors scroll.

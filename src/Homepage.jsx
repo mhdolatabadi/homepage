@@ -1,22 +1,18 @@
 import { useEffect, useState } from "react";
 
-// ─── Palette: parchment + girih turquoise ───
-// Committed color strategy — one saturated field (teal, drawn from historic
-// Persian tilework glaze) carries the hero and footer; the resume body reads
-// on plain warm paper. Brass is decorative-only (line-work/fills) — it fails
-// text contrast against both paper and teal, so it never carries copy.
+// ─── Palette: deep plum, soft lavender, and a quiet aqua glow ───
 const C = {
-  paper: "#F4EDDC",
-  paperDeep: "#E8DEC4",
-  paperMuted: "#CFE6E1", // muted-but-AA text on teal (footer fine print)
-  ink: "#241C14",
-  inkRGB: "36,28,20",
-  inkSoft: "#55665D", // teal-tinted secondary text, never gray
-  teal: "#0E6B68",
-  tealRGB: "14,107,104",
-  tealSoft: "#DCEEEC",
-  brass: "#B08A3E", // decorative only — never text
-  gilt: "#F0DDAF", // accent text on teal
+  paper: "#13111A",
+  paperDeep: "#201C28",
+  paperMuted: "#C9C1D3",
+  ink: "#F5F1FA",
+  inkRGB: "245,241,250",
+  inkSoft: "#B8B0C2",
+  teal: "#B9A1E8",
+  tealRGB: "185,161,232",
+  tealSoft: "#2A2435",
+  brass: "#8E7AAF",
+  gilt: "#F0E7FF",
 };
 
 // ─── Images — served from /public ───
@@ -35,6 +31,7 @@ const IMG = {
   loc: `${BASE}/loc.jpeg`,
   wss: `${BASE}/wss.jpg`,
   aic: `${BASE}/aic.jpg`,
+  rhythmo: `${BASE}/rhythmo-feature.png`,
 };
 
 
@@ -42,13 +39,23 @@ const IMG = {
 const DICT = {
   en: {
     dir: "ltr",
-    nav: { education: "Education", work: "Work", contact: "Contact" },
+    nav: { education: "Education", work: "Work", apps: "Apps", prints: "Prints", contact: "Contact" },
     greeting: "Hello —",
     name: "Mohammad Hossein",
     lastName: "Dolatabadi",
     tagline:
       "Backend developer at Sahab · Computer engineering at Sharif University of Technology. I build for the web — back to front.",
-    explore: "Explore",
+    explore: "Explore apps",
+    appsTitle: "Applications",
+    appsPlatform: "Android · Web",
+    appsDesc: "A private cloud music player for your personal library. Keep your files at original quality and listen across Android and the web.",
+    appAction: "Open Rhythmo",
+    appsDetails: "View app projects",
+    layehName: "Layeh",
+    layehStatus: "MVP",
+    layehDesc: "A web MVP for quoting FDM 3D-print jobs from STL files using real slicer output.",
+    printsTitle: "3D-printed pieces",
+    printsIntro: "A selection of objects I design, print, and offer for sale will appear here soon.",
     skillsTitle: "Interests & skills",
     contactTitle: "Want to build something?",
     contactAccent: "Say hello.",
@@ -158,13 +165,23 @@ const DICT = {
 
   fa: {
     dir: "rtl",
-    nav: { education: "تحصیلات", work: "سوابق کاری", contact: "تماس" },
+    nav: { education: "تحصیلات", work: "سوابق کاری", apps: "اپلیکیشن‌ها", prints: "چاپ سه‌بعدی", contact: "تماس" },
     greeting: "سلام —",
     name: "محمدحسین",
     lastName: "دولت‌آبادی",
     tagline:
       "توسعه‌دهنده‌ی بک‌اند در سحاب · مهندسی کامپیوتر دانشگاه صنعتی شریف. برای وب می‌سازم — از بک‌اند تا فرانت.",
-    explore: "بیشتر ببینید",
+    explore: "اپلیکیشن‌ها را ببینید",
+    appsTitle: "اپلیکیشن‌هایی که ساخته‌ام",
+    appsPlatform: "اندروید · وب",
+    appsDesc: "پخش‌کنندهٔ موسیقی ابری شخصی؛ کتابخانه‌ات را با کیفیت اصلی نگه دار و از اندروید یا وب به آن گوش کن.",
+    appAction: "رفتن به ریتمو",
+    appsDetails: "دیدن پروژه‌ها",
+    layehName: "لایه",
+    layehStatus: "نسخهٔ MVP",
+    layehDesc: "پروژهٔ سفارش و قیمت‌گذاری پرینت FDM که برای برآورد، از خروجی اسلایسر واقعی فایل STL استفاده می‌کند.",
+    printsTitle: "چاپ‌های سه‌بعدی",
+    printsIntro: "منتخبی از چیزهایی که طراحی و با پرینتر سه‌بعدی چاپ می‌کنم و برای فروش می‌گذارم، به‌زودی اینجا قرار می‌گیرد.",
     skillsTitle: "علاقه‌مندی‌ها و مهارت‌ها",
     contactTitle: "دنبال ساختن چیزی هستید؟",
     contactAccent: "سلام کنید.",
@@ -284,322 +301,244 @@ const SOCIALS = [
 
 const EMAIL = "m.h.dolatabadi.a@gmail.com";
 
-// Twelve-point rosette ring — the girih tile (a simple lozenge, one of the
-// five canonical tile shapes in Persian strapwork tessellation) repeated
-// with rotational symmetry around the portrait.
-function ringTiles(n, radius, offsetDeg = 0) {
-  return Array.from({ length: n }, (_, i) => {
-    const deg = -90 + offsetDeg + (360 / n) * i;
-    const rad = (deg * Math.PI) / 180;
-    return { x: 250 + Math.cos(rad) * radius, y: 250 + Math.sin(rad) * radius, deg };
-  });
-}
-
-const OUTER_TILES = ringTiles(12, 196);
-const INNER_TILES = ringTiles(12, 158, 15);
-
-// An n-point star polygon — the second canonical girih building block,
-// alternating outer points and concave inner vertices. Used for the frieze
-// border and the section-heading bullets.
-function starPoints(spikes, outerR, innerR, cx = 0, cy = 0) {
-  const pts = [];
-  const step = Math.PI / spikes;
-  for (let i = 0; i < spikes * 2; i++) {
-    const r = i % 2 === 0 ? outerR : innerR;
-    const a = i * step - Math.PI / 2;
-    pts.push(`${cx + Math.cos(a) * r},${cy + Math.sin(a) * r}`);
-  }
-  return pts.join(" ");
-}
-const STAR8 = starPoints(8, 7, 3); // small section-heading bullet
-
-export default function Homepage() {
-  const [lang, setLang] = useState("en"); // English by default
+export default function Homepage({ lang: externalLang, setLang: externalSetLang } = {}) {
+  const [localLang, setLocalLang] = useState("en");
+  const lang = externalLang ?? localLang;
+  const setLang = externalSetLang ?? setLocalLang;
   const t = DICT[lang];
   const rtl = t.dir === "rtl";
-
-  // Keep the document's language/direction in sync so screen readers use
-  // the right pronunciation rules for whichever language is showing.
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = t.dir;
   }, [lang, t.dir]);
 
-  // Scroll-triggered reveals — re-run when language changes
   useEffect(() => {
     const els = document.querySelectorAll(".reveal");
-    const io = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((en) => {
-          if (en.isIntersecting) {
-            en.target.classList.add("in");
-            io.unobserve(en.target);
-          }
-        }),
-      { threshold: 0.12 }
-    );
+    const io = new IntersectionObserver((entries) => entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("in");
+        io.unobserve(entry.target);
+      }
+    }), { threshold: 0.12 });
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, [lang]);
 
-  const pad = "clamp(20px, 6vw, 72px)";
+  const pad = "clamp(22px, 7vw, 104px)";
   const bodyFont = rtl ? "'Vazirmatn', system-ui, sans-serif" : "'Inter', system-ui, sans-serif";
-  const displayFont = rtl ? "'Vazirmatn', sans-serif" : "'Unbounded', sans-serif";
+  const displayFont = rtl ? "'Vazirmatn', sans-serif" : "'Inter', system-ui, sans-serif";
 
   return (
-    <div dir={t.dir} style={{ background: C.paper, color: C.ink, minHeight: "100vh", fontFamily: bodyFont, overflowX: "hidden" }}>
-      {/*
-        DIRECTION CONTRACT
-        THESIS: A bilingual engineer's credentials, read through Persian architectural
-        geometry — girih tessellation as load-bearing structure, not surface decoration.
-        OWN-WORLD: Warm parchment ground; one committed deep-turquoise field (historic
-        tilework glaze) framing hero and footer; brass strapwork hairlines (decorative
-        only — reserved from text, which never clears contrast on brass); Unbounded
-        display, Vazirmatn Persian, Inter body.
-        STORY: A peer developer opens the link and reads real, dated, verifiable
-        credentials, framed by a genuinely Persian craft tradition, equally fluent in
-        English and Persian — not a translated afterthought.
-        FIRST VIEWPORT: Nav on the teal field. Centered hero below it — portrait set
-        inside a two-ring, twelve-point girih rosette (~280px), name in large Unbounded
-        display beneath, tagline, one explore cue. Centered composition needs no
-        mirroring under RTL.
-        FORM: Girih / Geometric Portrait — chosen by the user from three candidate
-        directions plus the standing conventional exit; substituted in-thread for the
-        roll API / decision-page / named subagents this environment does not register.
-        FINISH: unreviewed and undocumented is unfinished; this build ends with the
-        finish review, the verdict, DESIGN.md, and every shipping raster carrying its
-        provenance.
-      */}
+    <div className="site-shell" dir={t.dir} style={{ fontFamily: bodyFont }}>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;700&family=Inter:wght@400;500&family=Vazirmatn:wght@400;500;700&display=swap');
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        html { scroll-behavior: smooth; }
-        body { background: ${C.paper}; }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap');
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; background: ${C.paper}; }
+        body { margin: 0; background: ${C.paper}; }
         ::selection { background: ${C.teal}; color: ${C.paper}; }
-        ::-webkit-scrollbar { width: 10px; }
-        ::-webkit-scrollbar-track { background: ${C.paper}; }
-        ::-webkit-scrollbar-thumb { background: ${C.brass}; border-radius: 99px; }
-        ::-webkit-scrollbar-thumb:hover { background: ${C.teal}; }
-
-        .reveal { opacity: 0; transform: translateY(20px); transition: opacity .8s cubic-bezier(.16,1,.3,1), transform .8s cubic-bezier(.16,1,.3,1); }
-        .reveal.in { opacity: 1; transform: none; }
-        @media (prefers-reduced-motion: reduce) { .reveal { transition: none; opacity: 1; transform: none; } }
-
-        .on-teal a:focus-visible, .on-teal button:focus-visible { outline: 2px solid ${C.gilt}; outline-offset: 3px; border-radius: 4px; }
-        a:focus-visible, button:focus-visible { outline: 2px solid ${C.teal}; outline-offset: 3px; border-radius: 4px; }
-
-        .navlink { display: inline-block; color: ${C.paper}; text-decoration: none; font-size: 13px; letter-spacing: .1em; padding: 15px 4px; margin: -15px -4px; transition: color .3s; }
-        .navlink:hover, .navlink:focus-visible { color: ${C.gilt}; }
-        .langbtn {
-          background: transparent; color: ${C.gilt}; cursor: pointer;
-          border: 1px solid rgba(244,237,220,.4); border-radius: 999px; padding: 6px 16px;
-          font-size: 12.5px; letter-spacing: .06em; transition: border-color .3s, background .3s;
+        .site-shell { min-height: 100vh; color: ${C.ink}; overflow: hidden; background: radial-gradient(ellipse at 50% -20%, #282134 0%, ${C.paper} 54%); }
+        .nav { width: min(1280px, 100%); margin: 0 auto; padding: 28px ${pad}; display:flex; align-items:center; justify-content:space-between; gap:24px; }
+        .brand { color:${C.ink}; text-decoration:none; font-size:17px; font-weight:800; letter-spacing:.04em; }
+        .nav-links { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:clamp(12px,2.2vw,26px); }
+        .navlink { color:${C.inkSoft}; text-decoration:none; font-size:13px; transition:color .2s; }
+        .navlink:hover { color:${C.ink}; }
+        .langbtn { border:1px solid rgba(240,231,255,.25); background:rgba(255,255,255,.035); color:${C.gilt}; border-radius:999px; padding:9px 16px; cursor:pointer; font-family:inherit; font-size:13px; font-weight:500; transition:background .2s,border .2s; }
+        .langbtn:hover { background:rgba(240,231,255,.1); border-color:rgba(240,231,255,.55); }
+        a:focus-visible, button:focus-visible { outline:2px solid ${C.gilt}; outline-offset:4px; border-radius:5px; }
+        .hero { width:min(1280px,100%); min-height:min(680px, calc(100svh - 72px)); margin:0 auto; padding:12px ${pad} 64px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+        .hero-copy { position:relative; z-index:1; order:2; display:flex; flex-direction:column; align-items:center; }
+        .eyebrow { color:${C.teal}; font-size:14px; letter-spacing:.12em; margin:0 0 22px; }
+        .hero h1 { font-family:${displayFont}; font-size:clamp(3.2rem,6.6vw,5.2rem); line-height:1.08; letter-spacing:-.055em; font-weight:700; margin:0; max-width:none; }
+        [dir="rtl"] .hero h1 { letter-spacing:0; line-height:1.2; }
+        .hero h1 span { color:${C.teal}; }
+        .tagline { color:${C.inkSoft}; font-size:clamp(1rem,1.5vw,1.2rem); line-height:1.9; max-width:650px; margin:22px 0 0; }
+        .hero-actions { display:flex; align-items:center; justify-content:center; gap:22px; flex-wrap:wrap; margin-top:30px; }
+        .primary-cta { min-height:50px; display:inline-flex; align-items:center; justify-content:center; padding:0 25px; border-radius:999px; color:${C.paper}; background:${C.gilt}; color:#211A2B; font-size:14px; font-weight:600; text-decoration:none; transition:transform .2s,box-shadow .2s; }
+        .primary-cta:hover { transform:translateY(-2px); box-shadow:0 8px 30px rgba(185,161,232,.23); }
+        .text-cta { color:${C.inkSoft}; text-decoration:none; font-size:14px; padding:12px 0; }
+        .text-cta:hover { color:${C.ink}; }
+        .portrait-stage { min-height:285px; order:1; position:relative; display:grid; place-items:center; isolation:isolate; }
+        .portrait-glow { position:absolute; width:min(30vw,360px); aspect-ratio:1; border-radius:50%; z-index:-1; background:radial-gradient(circle at 34% 30%,rgba(226,215,255,.92),rgba(145,123,200,.55) 30%,rgba(96,149,169,.35) 52%,rgba(24,20,34,0) 72%); filter:blur(16px); animation:float 7s ease-in-out infinite; }
+        .portrait-halo { position:absolute; width:min(32vw,390px); aspect-ratio:1; border:1px solid rgba(234,224,255,.2); border-radius:50%; box-shadow:inset 0 0 42px rgba(186,163,231,.1),0 0 60px rgba(137,118,184,.08); }
+        .portrait-halo::before,.portrait-halo::after { content:""; position:absolute; inset:9%; border:1px solid rgba(234,224,255,.11); border-radius:50%; }
+        .portrait-halo::after { inset:19%; border-color:rgba(160,218,222,.13); }
+        .portrait { width:clamp(220px,24vw,300px); aspect-ratio:1; border-radius:50%; object-fit:cover; object-position:center 37%; border:1px solid rgba(255,255,255,.5); box-shadow:0 24px 90px rgba(0,0,0,.32),0 0 55px rgba(172,151,221,.19); }
+        @keyframes float { 0%,100% { transform:translateY(0) scale(1); } 50% { transform:translateY(-11px) scale(1.025); } }
+        .reveal { opacity:0; transform:translateY(16px); transition:opacity .65s ease,transform .65s ease; }
+        .reveal.in { opacity:1; transform:none; }
+        .content { width:min(1120px,100%); margin:0 auto; padding:18px ${pad} 106px; }
+        .section { padding:70px 0 8px; scroll-margin-top:28px; }
+        .section-title { display:flex; align-items:center; gap:16px; margin:0 0 22px; color:${C.ink}; font:600 16px ${displayFont}; letter-spacing:.12em; text-transform:uppercase; }
+        [dir="rtl"] .section-title { letter-spacing:0; }
+        .section-title::after { content:""; height:1px; flex:1; background:linear-gradient(90deg,rgba(185,161,232,.45),rgba(185,161,232,0)); }
+        [dir="rtl"] .section-title::after { background:linear-gradient(270deg,rgba(185,161,232,.45),rgba(185,161,232,0)); }
+        .ledger { list-style:none; margin:0; padding:0; }
+        .ledger-link { display:block; padding:22px 18px; margin:0 -18px; border-bottom:1px solid rgba(240,231,255,.09); border-radius:14px; color:inherit; text-decoration:none; transition:background .2s,transform .2s; }
+        .ledger-link:hover,.ledger-link:focus-visible { background:rgba(255,255,255,.045); transform:translateX(3px); }
+        [dir="rtl"] .ledger-link:hover,[dir="rtl"] .ledger-link:focus-visible { transform:translateX(-3px); }
+        .ledger-head { display:flex; align-items:center; gap:14px; }
+        .ledger-title { flex:1; min-width:0; margin:0; font:600 17px ${displayFont}; }
+        .ledger-duration { color:${C.teal}; font-size:13px; white-space:nowrap; }
+        .ledger-logo { width:38px; height:38px; padding:3px; border-radius:10px; object-fit:cover; background:#fff; flex-shrink:0; }
+        .ledger-desc { color:${C.inkSoft}; font-size:14.5px; line-height:${rtl ? 1.95 : 1.8}; max-width:70ch; margin:11px 0 0 52px; }
+        [dir="rtl"] .ledger-desc { margin:11px 52px 0 0; }
+        .skills-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+        .app-card { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.92fr); overflow:hidden; border:1px solid rgba(240,231,255,.1); border-radius:20px; background:linear-gradient(135deg,rgba(255,255,255,.05),rgba(255,255,255,.012)); }
+        .app-cover { width:100%; height:100%; min-height:220px; object-fit:cover; }
+        .app-copy { padding:clamp(22px,4vw,42px); display:flex; flex-direction:column; align-items:flex-start; justify-content:center; }
+        .app-platform { color:${C.teal}; font-size:12px; letter-spacing:.12em; margin:0 0 12px; }
+        .app-copy h3 { font:700 clamp(1.7rem,3vw,2.5rem) ${displayFont}; margin:0; }
+        .app-copy p:not(.app-platform) { color:${C.inkSoft}; font-size:14.5px; line-height:1.85; max-width:42ch; margin:14px 0 22px; }
+        .app-cta { color:${C.gilt}; text-decoration:none; font-size:14px; font-weight:600; padding:10px 0; border-bottom:1px solid rgba(240,231,255,.3); }
+        .prints-empty { min-height:180px; padding:clamp(24px,5vw,48px); display:flex; flex-direction:column; justify-content:center; border:1px dashed rgba(240,231,255,.18); border-radius:18px; background:rgba(255,255,255,.018); }
+        .prints-mark { width:38px; height:38px; display:grid; place-items:center; border:1px solid rgba(185,161,232,.4); border-radius:50%; color:${C.teal}; font-size:22px; margin-bottom:18px; }
+        .prints-empty p { max-width:58ch; color:${C.inkSoft}; font-size:14.5px; line-height:1.8; margin:0; }
+        .app-preview { display:flex; align-items:center; gap:20px; padding:16px; border:1px solid rgba(240,231,255,.1); border-radius:18px; color:${C.ink}; text-decoration:none; background:linear-gradient(135deg,rgba(255,255,255,.05),rgba(255,255,255,.012)); transition:background .2s,transform .2s; }
+        .app-preview + .app-preview { margin-top:12px; }
+        .app-preview:hover { transform:translateY(-2px); background:rgba(255,255,255,.06); }
+        .app-preview-logo { width:160px; aspect-ratio:2.05/1; object-fit:cover; border-radius:12px; }
+        .app-preview > span:nth-child(2) { flex:1; min-width:0; }
+        .app-preview strong,.app-preview small { display:block; }
+        .app-preview strong { font-size:17px; }
+        .app-preview small { margin-top:5px; color:${C.inkSoft}; line-height:1.6; font-size:13px; }
+        .preview-link { color:${C.gilt}; font-size:13px; white-space:nowrap; }
+        .print-preview .prints-mark { flex:0 0 38px; margin:0; }
+        .layeh-mark { width:38px; height:38px; display:grid; place-items:center; flex:0 0 38px; border-radius:12px; background:#2a2435; color:${C.teal}; font-size:20px; font-weight:700; }
+        .skill { padding:22px 20px; border:1px solid rgba(240,231,255,.1); border-radius:16px; background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.012)); }
+        .skill h3 { margin:0 0 12px; font:600 16px ${displayFont}; }
+        .skill p { color:${C.inkSoft}; font-size:14px; line-height:${rtl ? 1.95 : 1.8}; margin:0; }
+        .contact { width:min(1120px,100%); margin:0 auto; padding:32px ${pad} 44px; border-top:1px solid rgba(240,231,255,.1); }
+        .contact h2 { font:600 clamp(1.7rem,4vw,3.2rem) ${displayFont}; line-height:1.3; max-width:700px; margin:0; }
+        .contact h2 span { color:${C.teal}; }
+        .email { display:inline-block; color:${C.gilt}; text-decoration:none; margin-top:18px; padding:10px 0; border-bottom:1px solid rgba(240,231,255,.25); }
+        .socials { display:flex; flex-wrap:wrap; gap:20px; margin-top:30px; }
+        .copyright { color:${C.inkSoft}; font-size:12px; margin:44px 0 0; }
+        @media (max-width:760px) {
+          .nav { padding-top:22px; }
+          .nav-links { gap:14px; }
+          .app-preview { flex-wrap:wrap; gap:14px; }
+          .app-preview-logo { width:115px; }
+          .preview-link { margin-inline-start:auto; }
+          .hero { min-height:auto; padding-top:32px; padding-bottom:32px; }
+          .portrait-stage { min-height:270px; }
+          .portrait-glow { width:min(70vw,320px); }
+          .portrait-halo { width:min(76vw,350px); }
+          .portrait { width:min(62vw,300px); }
+          .hero h1 { max-width:none; font-size:clamp(2.6rem,9.5vw,4.3rem); }
+          .skills-grid { grid-template-columns:1fr; }
+          .section { padding-top:54px; }
+          .ledger-desc { margin-left:0; }
+          [dir="rtl"] .ledger-desc { margin-right:0; }
         }
-        .langbtn:hover { border-color: ${C.gilt}; background: rgba(244,237,220,.1); }
-        .scrollcue { animation: cue 2.4s ease-in-out infinite; display: inline-block; }
-        @keyframes cue { 0%,100% { transform: translateY(0); opacity:.9 } 50% { transform: translateY(6px); opacity:.5 } }
-        @media (prefers-reduced-motion: reduce) { .scrollcue { animation: none; } }
-
-        /* the one signature moment: the rosette's tiles assemble around an
-           already-visible portrait, like tesserae being set */
-        .tile { transform-box: fill-box; transform-origin: center; animation: assemble .8s cubic-bezier(.16,1,.3,1) both; }
-        @keyframes assemble { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-        .medallion-fade { animation: medFade 1s cubic-bezier(.16,1,.3,1) both; }
-        @keyframes medFade { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
-        @media (prefers-reduced-motion: reduce) { .tile, .medallion-fade { animation: none; } }
-
-        .seam { display: inline-block; width: 9px; height: 9px; background: ${C.brass}; transform: rotate(45deg); flex-shrink: 0; transition: background .3s, transform .3s; }
-        .ledger-link { display: block; text-decoration: none; color: inherit; padding: 22px 6px; border-top: 1px solid rgba(176,138,62,.35); transition: background .3s; }
-        ol.ledger > li:last-child .ledger-link { border-bottom: 1px solid rgba(176,138,62,.35); }
-        .ledger-link:hover, .ledger-link:focus-visible { background: ${C.paperDeep}; }
-        .ledger-link:hover .seam, .ledger-link:focus-visible .seam { background: ${C.teal}; transform: rotate(90deg) scale(1.3); }
-        .ledger-link:hover .ledger-title, .ledger-link:focus-visible .ledger-title { color: ${C.teal}; }
-        .ledger-head { display: flex; align-items: center; gap: 12px; }
-        .ledger-title { font-family: ${displayFont}; font-size: 17px; font-weight: 500; transition: color .3s; flex: 1; min-width: 0; }
-        .ledger-duration { color: ${C.teal}; font-size: 12.5px; letter-spacing: .04em; white-space: nowrap; }
-        .ledger-logo { width: 34px; height: 34px; border-radius: 8px; object-fit: cover; background: #fff; padding: 3px; flex-shrink: 0; }
-        .ledger-desc { color: ${C.inkSoft}; font-size: 14.5px; line-height: ${rtl ? 1.9 : 1.7}; margin-top: 10px; max-width: 68ch; }
+        @media (max-width:480px) {
+          .nav { align-items:flex-start; }
+          .nav { gap:12px; }
+          .nav-links { gap:8px 11px; }
+          .navlink { font-size:11px; }
+          .langbtn { padding:7px 11px; }
+          .portrait-stage { min-height:250px; }
+          .ledger-link { margin:0 -10px; padding:20px 10px; }
+          .ledger-head { gap:10px; flex-wrap:wrap; }
+          .ledger-duration { margin-inline-start:auto; }
+          .ledger-title { font-size:15px; }
+        }
+        @media (prefers-reduced-motion:reduce) {
+          html { scroll-behavior:auto; }
+          *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; }
+          .reveal { opacity:1; transform:none; }
+        }
       `}</style>
 
-      {/* ── Hero + nav: the one committed teal field ── */}
-      <div className="on-teal" style={{ background: C.teal, position: "relative" }}>
-        {/* full-field girih texture — very low opacity, structural not decorative */}
-        <svg aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", zIndex: -1, pointerEvents: "none" }}>
-          <defs>
-            <pattern id="fieldHero" width="130" height="130" patternUnits="userSpaceOnUse">
-              <polygon points={starPoints(8, 30, 13, 65, 65)} fill="none" stroke={C.paper} strokeOpacity="0.07" strokeWidth="1" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#fieldHero)" />
-        </svg>
-        <nav style={{ position: "relative", zIndex: 2, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, padding: `28px ${pad}`, flexWrap: "wrap" }}>
-          <span style={{ fontFamily: displayFont, color: C.gilt, fontSize: 17, fontWeight: 700, letterSpacing: ".04em" }}>MH</span>
-          <div style={{ display: "flex", gap: 22, alignItems: "center", flexWrap: "wrap" }}>
-            <a className="navlink" href="#education">{t.nav.education}</a>
-            <a className="navlink" href="#work">{t.nav.work}</a>
-            <a className="navlink" href="#contact">{t.nav.contact}</a>
-            <button
-              className="langbtn"
-              onClick={() => setLang(lang === "en" ? "fa" : "en")}
-              aria-label={lang === "en" ? "Switch to Persian" : "Switch to English"}
-              style={{ fontFamily: lang === "en" ? "'Vazirmatn', sans-serif" : "'Inter', sans-serif" }}
-            >
-              {t.toggle}
-            </button>
+      <nav className="nav" aria-label={lang === "fa" ? "پیمایش اصلی" : "Main navigation"}>
+        <a className="brand" href="#top" aria-label="MH — home">MH</a>
+        <div className="nav-links">
+          <a className="navlink" href="#education">{t.nav.education}</a>
+          <a className="navlink" href="#work">{t.nav.work}</a>
+          <a className="navlink" href="#/apps">{t.nav.apps}</a>
+          <a className="navlink" href="#/prints">{t.nav.prints}</a>
+          <a className="navlink" href="#contact">{t.nav.contact}</a>
+          <button className="langbtn" onClick={() => setLang(lang === "en" ? "fa" : "en")} aria-label={lang === "en" ? "Switch to Persian" : "Switch to English"}>
+            {t.toggle}
+          </button>
+        </div>
+      </nav>
+
+      <header className="hero" id="top">
+        <div className="hero-copy">
+          <p className="eyebrow">{t.greeting}</p>
+          <h1>{t.name}<br /><span>{t.lastName}</span></h1>
+          <p className="tagline">{t.tagline}</p>
+          <div className="hero-actions">
+            <a className="primary-cta" href="#/apps">{t.explore}</a>
+            <a className="text-cta" href={`mailto:${EMAIL}`} dir="ltr">{EMAIL}</a>
           </div>
-        </nav>
+        </div>
+        <div className="portrait-stage">
+          <div className="portrait-glow" />
+          <div className="portrait-halo" />
+          <img className="portrait" src={IMG.profile} alt={`${t.name} ${t.lastName}`} />
+        </div>
+      </header>
 
-        <header style={{ padding: `48px ${pad} 96px`, display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center" }}>
-          {/* the medallion — a photo set inside a two-ring girih rosette */}
-          <div
-            className="medallion-fade"
-            style={{ width: "clamp(230px, 40vw, 340px)", aspectRatio: "1 / 1", filter: `drop-shadow(0 10px 28px rgba(${C.inkRGB},.28))` }}
-          >
-            <svg viewBox="0 0 500 500" style={{ width: "100%", height: "100%" }} role="img" aria-label={`${t.name} ${t.lastName}`}>
-              <defs>
-                <clipPath id="photoClip">
-                  <circle cx="250" cy="250" r="133" />
-                </clipPath>
-              </defs>
-
-              <circle r="215" cx="250" cy="250" fill="none" stroke={C.paper} strokeOpacity="0.16" strokeWidth="1" />
-              <circle r="196" cx="250" cy="250" fill="none" stroke={C.paper} strokeOpacity="0.32" strokeWidth="1" />
-              {OUTER_TILES.map((p, i) => (
-                <g key={`o${i}`} transform={`translate(${p.x} ${p.y}) rotate(${p.deg})`}>
-                  <polygon className="tile" points="0,-13 7,0 0,13 -7,0" fill={C.paper} stroke={C.brass} strokeWidth="1.5" style={{ animationDelay: `${i * 40}ms` }} />
-                </g>
-              ))}
-              {INNER_TILES.map((p, i) => (
-                <g key={`i${i}`} transform={`translate(${p.x} ${p.y}) rotate(${p.deg})`}>
-                  <polygon className="tile" points="0,-9 5,0 0,9 -5,0" fill={C.brass} stroke={C.paper} strokeWidth="1" style={{ animationDelay: `${380 + i * 40}ms` }} />
-                </g>
-              ))}
-
-              <circle r="147.5" cx="250" cy="250" fill="none" stroke={C.paper} strokeOpacity="0.7" strokeWidth="1" className="tile" style={{ animationDelay: "0ms" }} />
-              <circle r="140" cx="250" cy="250" fill="none" stroke={C.brass} strokeWidth="15" className="tile" style={{ animationDelay: "0ms" }} />
-              <circle r="132.5" cx="250" cy="250" fill="none" stroke={C.paper} strokeOpacity="0.7" strokeWidth="1" className="tile" style={{ animationDelay: "0ms" }} />
-
-              <image href={IMG.profile} x="117" y="117" width="266" height="266" preserveAspectRatio="xMidYMid slice" clipPath="url(#photoClip)" />
-            </svg>
-          </div>
-
-          <p style={{ color: C.gilt, fontSize: 17, marginTop: 30 }}>{t.greeting}</p>
-          <h1 style={{ fontFamily: displayFont, color: C.paper, fontSize: "clamp(2.1rem, 6.5vw, 4.8rem)", fontWeight: 700, lineHeight: 1.1, marginTop: 14 }}>
-            {t.name}
-            <br />
-            <span style={{ color: C.gilt }}>{t.lastName}</span>
-          </h1>
-          <p style={{ color: C.paperMuted, fontSize: "clamp(1rem, 2vw, 1.2rem)", maxWidth: 580, marginTop: 22, lineHeight: 1.8 }}>
-            {t.tagline}
-          </p>
-          <a href="#education" style={{ marginTop: 40, color: C.gilt, textDecoration: "none", fontSize: 14, letterSpacing: ".12em" }}>
-            {t.explore} <span className="scrollcue">↓</span>
-          </a>
-        </header>
-
-        {/* frieze border — a strapwork band of 8-point stars, the classic
-            Islamic architectural device for framing a panel's inner edge */}
-        <svg aria-hidden="true" style={{ width: "100%", height: 34, display: "block" }}>
-          <defs>
-            <pattern id="friezeHero" width="70" height="34" patternUnits="userSpaceOnUse">
-              <line x1="0" y1="17" x2="22" y2="17" stroke={C.brass} strokeOpacity="0.5" strokeWidth="1" />
-              <polygon points={starPoints(8, 12, 5, 35, 17)} fill="none" stroke={C.paper} strokeOpacity="0.55" strokeWidth="1.2" />
-              <line x1="48" y1="17" x2="70" y2="17" stroke={C.brass} strokeOpacity="0.5" strokeWidth="1" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="34" fill="url(#friezeHero)" />
-        </svg>
-      </div>
-
-      {/* ── Resume: plain paper, teal + brass carry the structure ── */}
-      <main style={{ padding: `0 ${pad}` }}>
+      <main className="content">
         {t.sections.map((section) => (
-          <section key={section.id} id={section.id} style={{ padding: "72px 0 8px" }}>
-            <div className="reveal" style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 8 }}>
-              <svg aria-hidden="true" width="16" height="16" viewBox="-8 -8 16 16" style={{ flexShrink: 0 }}>
-                <polygon points={STAR8} fill={C.teal} />
-              </svg>
-              <h2 style={{ fontFamily: displayFont, fontSize: 15, letterSpacing: rtl ? "0" : ".2em", textTransform: rtl ? "none" : "uppercase", color: C.teal, whiteSpace: "nowrap" }}>{section.title}</h2>
-              <span style={{ flex: 1, height: 1, background: "rgba(176,138,62,.35)" }} />
-            </div>
-            <ol className="ledger" style={{ listStyle: "none" }}>
+          <section className="section" key={section.id} id={section.id}>
+            <h2 className="section-title reveal">{section.title}</h2>
+            <ol className="ledger">
               {section.cards.map((card, i) => {
                 const Tag = card.link ? "a" : "div";
-                return (
-                  <li key={card.title} className="reveal" style={{ transitionDelay: `${i * 60}ms` }}>
-                    <Tag
-                      className="ledger-link"
-                      {...(card.link ? { href: card.link, target: "_blank", rel: "noreferrer" } : {})}
-                    >
-                      <div className="ledger-head">
-                        <span className="seam" aria-hidden="true" />
-                        {card.picture && <img src={card.picture} alt="" loading="lazy" className="ledger-logo" />}
-                        <h3 className="ledger-title">{card.title}</h3>
-                        <span className="ledger-duration">{card.duration}</span>
-                      </div>
-                      <p className="ledger-desc">{card.desc}</p>
-                    </Tag>
-                  </li>
-                );
+                return <li className="reveal" key={card.title} style={{ transitionDelay: `${i * 55}ms` }}>
+                  <Tag className="ledger-link" {...(card.link ? { href:card.link, target:"_blank", rel:"noreferrer" } : {})}>
+                    <div className="ledger-head">
+                      {card.picture && <img className="ledger-logo" src={card.picture} alt="" loading="lazy" />}
+                      <h3 className="ledger-title">{card.title}</h3>
+                      <span className="ledger-duration">{card.duration}</span>
+                    </div>
+                    <p className="ledger-desc">{card.desc}</p>
+                  </Tag>
+                </li>;
               })}
             </ol>
           </section>
         ))}
-
-        {/* Skills */}
-        <section id="skills" style={{ padding: "72px 0 40px" }}>
-          <div className="reveal" style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 44 }}>
-            <svg aria-hidden="true" width="16" height="16" viewBox="-8 -8 16 16" style={{ flexShrink: 0 }}>
-              <polygon points={STAR8} fill={C.teal} />
-            </svg>
-            <h2 style={{ fontFamily: displayFont, fontSize: 15, letterSpacing: rtl ? "0" : ".2em", textTransform: rtl ? "none" : "uppercase", color: C.teal, whiteSpace: "nowrap" }}>{t.skillsTitle}</h2>
-            <span style={{ flex: 1, height: 1, background: "rgba(176,138,62,.35)" }} />
-          </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 32 }}>
-            {t.skills.map((s, i) => (
-              <div key={s.title} className="reveal" style={{ borderTop: `2px solid ${C.brass}`, paddingTop: 20, transitionDelay: `${i * 80}ms` }}>
-                <h3 style={{ fontFamily: displayFont, fontSize: 16.5, fontWeight: 500, marginBottom: 12, color: C.ink }}>{s.title}</h3>
-                <p style={{ color: C.inkSoft, fontSize: 14.5, lineHeight: rtl ? 1.95 : 1.75 }}>{s.desc}</p>
-              </div>
-            ))}
+        <section className="section" id="apps">
+          <h2 className="section-title reveal">{t.appsTitle}</h2>
+          <a className="app-preview reveal" href="#/apps">
+            <img className="app-preview-logo" src={IMG.rhythmo} alt="" loading="lazy" />
+            <span><strong>{lang === "fa" ? "ریتمو" : "Rhythmo"}</strong><small>{t.appsPlatform}</small></span>
+            <span className="preview-link">{t.appAction} ↗</span>
+          </a>
+          <a className="app-preview layeh-preview reveal" href="#/apps">
+            <span className="layeh-mark" aria-hidden="true">L</span>
+            <span><strong>{t.layehName}</strong><small>{t.layehDesc}</small></span>
+            <span className="preview-link">{t.appsDetails} ↗</span>
+          </a>
+        </section>
+        <section className="section" id="prints">
+          <h2 className="section-title reveal">{t.printsTitle}</h2>
+          <a className="app-preview print-preview reveal" href="#/prints">
+            <span className="prints-mark" aria-hidden="true">＋</span>
+            <span><strong>{t.printsTitle}</strong><small>{t.printsIntro}</small></span>
+            <span className="preview-link">{lang === "fa" ? "دیدن مجموعه" : "View collection"} ↗</span>
+          </a>
+        </section>
+        <section className="section" id="skills">
+          <h2 className="section-title reveal">{t.skillsTitle}</h2>
+          <div className="skills-grid">
+            {t.skills.map((skill, i) => <article className="skill reveal" key={skill.title} style={{ transitionDelay:`${i * 70}ms` }}>
+              <h3>{skill.title}</h3><p>{skill.desc}</p>
+            </article>)}
           </div>
         </section>
       </main>
 
-      {/* ── Contact: the teal field returns, closing the frame ── */}
-      <footer id="contact" className="on-teal" style={{ background: C.teal, padding: `0 ${pad} 56px`, marginTop: 40, position: "relative" }}>
-        <svg aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", zIndex: -1, pointerEvents: "none" }}>
-          <defs>
-            <pattern id="fieldFooter" width="130" height="130" patternUnits="userSpaceOnUse">
-              <polygon points={starPoints(8, 30, 13, 65, 65)} fill="none" stroke={C.paper} strokeOpacity="0.07" strokeWidth="1" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#fieldFooter)" />
-        </svg>
-
-        <svg aria-hidden="true" style={{ width: "100%", height: 34, display: "block", marginBottom: 50 }}>
-          <defs>
-            <pattern id="friezeFooter" width="70" height="34" patternUnits="userSpaceOnUse">
-              <line x1="0" y1="17" x2="22" y2="17" stroke={C.brass} strokeOpacity="0.5" strokeWidth="1" />
-              <polygon points={starPoints(8, 12, 5, 35, 17)} fill="none" stroke={C.paper} strokeOpacity="0.55" strokeWidth="1.2" />
-              <line x1="48" y1="17" x2="70" y2="17" stroke={C.brass} strokeOpacity="0.5" strokeWidth="1" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="34" fill="url(#friezeFooter)" />
-        </svg>
-
-        <h2 className="reveal" style={{ fontFamily: displayFont, color: C.paper, fontSize: "clamp(1.6rem, 4vw, 2.6rem)", fontWeight: 500, maxWidth: 680, lineHeight: 1.35 }}>
-          {t.contactTitle} <span style={{ color: C.gilt }}>{t.contactAccent}</span>
-        </h2>
-        <a className="reveal" href={`mailto:${EMAIL}`} dir="ltr" style={{ display: "inline-block", marginTop: 12, marginLeft: -4, marginRight: -4, color: C.gilt, textDecoration: "none", fontSize: 16, borderBottom: "1px solid rgba(244,237,220,.35)", padding: "14px 4px", transitionDelay: "100ms" }}>
-          {EMAIL}
-        </a>
-        <div className="reveal" style={{ display: "flex", gap: 24, marginTop: 34, flexWrap: "wrap", transitionDelay: "180ms" }}>
-          {SOCIALS.map((s) => (
-            <a key={s.label} className="navlink" href={s.href} target="_blank" rel="noreferrer">{s.label}</a>
-          ))}
+      <footer className="contact" id="contact">
+        <h2 className="reveal">{t.contactTitle} <span>{t.contactAccent}</span></h2>
+        <a className="email reveal" href={`mailto:${EMAIL}`} dir="ltr">{EMAIL}</a>
+        <div className="socials reveal">
+          {SOCIALS.map((social) => <a className="navlink" key={social.label} href={social.href} target="_blank" rel="noreferrer">{social.label}</a>)}
         </div>
-        <p style={{ color: C.paperMuted, fontSize: 13, marginTop: 56 }}>{t.copyright}</p>
+        <p className="copyright">{t.copyright}</p>
       </footer>
     </div>
   );
