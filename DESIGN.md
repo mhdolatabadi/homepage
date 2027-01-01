@@ -18,12 +18,12 @@ artwork or screen layout.
   hierarchy and work with the page's direction.
 - Resume: calm text rows and light separators; skills use a restrained three
   column layout that stacks on smaller screens.
-- Applications: the home page gives compact previews. A separate view carries
-  Rhythmo's current official artwork, platform labels, features, and direct
-  link, plus the Layeh 3D-print quoting MVP marked as in development.
-- 3D prints: a separate view is reserved for the owner's sale items. Keep the
-  starter state until real product names, images, and links are supplied; never
-  invent a catalog entry or price.
+- Applications: the home page gives a compact Rhythmo preview. A separate view
+  carries its current official artwork, platform labels, features, and direct
+  link.
+- 3D printing: one simple view inside the homepage combines the STL estimate flow with the owner's
+  printed-piece showcase. The slicer and pricing service stays behind the
+  module; never invent a catalog entry or price.
 
 ## Interaction and accessibility
 

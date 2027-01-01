@@ -5,8 +5,9 @@ Personal portfolio — [mhdolatabadi.ir](https://mhdolatabadi.ir), in English an
 The page uses a calm, dark violet palette, a softly glowing portrait, confident
 type, and a compact resume layout. It keeps the existing factual education,
 work, student-project, skills, and contact content. The Applications view
-features Rhythmo and the Layeh 3D-print quoting MVP; the 3D Prints view is a
-starter showcase for items offered for sale.
+features Rhythmo. The 3D Prints view combines a simple STL price estimate module
+with a starter showcase for items offered for sale; the module uses the Layeh
+pricing and slicer API.
 The home page links to separate Applications and 3D Prints views using hash
 routes, so direct navigation works on static hosting too.
 

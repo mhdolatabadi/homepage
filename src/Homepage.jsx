@@ -50,12 +50,9 @@ const DICT = {
     appsPlatform: "Android · Web",
     appsDesc: "A private cloud music player for your personal library. Keep your files at original quality and listen across Android and the web.",
     appAction: "Open Rhythmo",
-    appsDetails: "View app projects",
-    layehName: "Layeh",
-    layehStatus: "MVP",
-    layehDesc: "A web MVP for quoting FDM 3D-print jobs from STL files using real slicer output.",
-    printsTitle: "3D-printed pieces",
-    printsIntro: "A selection of objects I design, print, and offer for sale will appear here soon.",
+    printsTitle: "3D prints",
+    printsIntro: "Request an STL price estimate and browse pieces I make.",
+    printAction: "Open prints",
     skillsTitle: "Interests & skills",
     contactTitle: "Want to build something?",
     contactAccent: "Say hello.",
@@ -176,12 +173,9 @@ const DICT = {
     appsPlatform: "اندروید · وب",
     appsDesc: "پخش‌کنندهٔ موسیقی ابری شخصی؛ کتابخانه‌ات را با کیفیت اصلی نگه دار و از اندروید یا وب به آن گوش کن.",
     appAction: "رفتن به ریتمو",
-    appsDetails: "دیدن پروژه‌ها",
-    layehName: "لایه",
-    layehStatus: "نسخهٔ MVP",
-    layehDesc: "پروژهٔ سفارش و قیمت‌گذاری پرینت FDM که برای برآورد، از خروجی اسلایسر واقعی فایل STL استفاده می‌کند.",
-    printsTitle: "چاپ‌های سه‌بعدی",
-    printsIntro: "منتخبی از چیزهایی که طراحی و با پرینتر سه‌بعدی چاپ می‌کنم و برای فروش می‌گذارم، به‌زودی اینجا قرار می‌گیرد.",
+    printsTitle: "چاپ سه‌بعدی",
+    printsIntro: "برای فایل STL برآورد بگیرید و نمونه‌هایی را که می‌سازم ببینید.",
+    printAction: "رفتن به صفحهٔ چاپ‌ها",
     skillsTitle: "علاقه‌مندی‌ها و مهارت‌ها",
     contactTitle: "دنبال ساختن چیزی هستید؟",
     contactAccent: "سلام کنید.",
@@ -390,9 +384,6 @@ export default function Homepage({ lang: externalLang, setLang: externalSetLang 
         .app-copy h3 { font:700 clamp(1.7rem,3vw,2.5rem) ${displayFont}; margin:0; }
         .app-copy p:not(.app-platform) { color:${C.inkSoft}; font-size:14.5px; line-height:1.85; max-width:42ch; margin:14px 0 22px; }
         .app-cta { color:${C.gilt}; text-decoration:none; font-size:14px; font-weight:600; padding:10px 0; border-bottom:1px solid rgba(240,231,255,.3); }
-        .prints-empty { min-height:180px; padding:clamp(24px,5vw,48px); display:flex; flex-direction:column; justify-content:center; border:1px dashed rgba(240,231,255,.18); border-radius:18px; background:rgba(255,255,255,.018); }
-        .prints-mark { width:38px; height:38px; display:grid; place-items:center; border:1px solid rgba(185,161,232,.4); border-radius:50%; color:${C.teal}; font-size:22px; margin-bottom:18px; }
-        .prints-empty p { max-width:58ch; color:${C.inkSoft}; font-size:14.5px; line-height:1.8; margin:0; }
         .app-preview { display:flex; align-items:center; gap:20px; padding:16px; border:1px solid rgba(240,231,255,.1); border-radius:18px; color:${C.ink}; text-decoration:none; background:linear-gradient(135deg,rgba(255,255,255,.05),rgba(255,255,255,.012)); transition:background .2s,transform .2s; }
         .app-preview + .app-preview { margin-top:12px; }
         .app-preview:hover { transform:translateY(-2px); background:rgba(255,255,255,.06); }
@@ -402,8 +393,10 @@ export default function Homepage({ lang: externalLang, setLang: externalSetLang 
         .app-preview strong { font-size:17px; }
         .app-preview small { margin-top:5px; color:${C.inkSoft}; line-height:1.6; font-size:13px; }
         .preview-link { color:${C.gilt}; font-size:13px; white-space:nowrap; }
-        .print-preview .prints-mark { flex:0 0 38px; margin:0; }
-        .layeh-mark { width:38px; height:38px; display:grid; place-items:center; flex:0 0 38px; border-radius:12px; background:#2a2435; color:${C.teal}; font-size:20px; font-weight:700; }
+        .prints-mark { width:38px; height:38px; display:grid; place-items:center; flex:0 0 38px; border:1px solid rgba(185,161,232,.4); border-radius:50%; color:${C.teal}; font-size:22px; }
+        .print-preview > span:nth-child(2) { flex:1; min-width:0; }
+        .print-preview strong,.print-preview small { display:block; }
+        .print-preview small { margin-top:5px; color:${C.inkSoft}; line-height:1.6; font-size:13px; }
         .skill { padding:22px 20px; border:1px solid rgba(240,231,255,.1); border-radius:16px; background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.012)); }
         .skill h3 { margin:0 0 12px; font:600 16px ${displayFont}; }
         .skill p { color:${C.inkSoft}; font-size:14px; line-height:${rtl ? 1.95 : 1.8}; margin:0; }
@@ -417,6 +410,7 @@ export default function Homepage({ lang: externalLang, setLang: externalSetLang 
           .nav { padding-top:22px; }
           .nav-links { gap:14px; }
           .app-preview { flex-wrap:wrap; gap:14px; }
+          .print-preview { flex-wrap:wrap; gap:14px; }
           .app-preview-logo { width:115px; }
           .preview-link { margin-inline-start:auto; }
           .hero { min-height:auto; padding-top:32px; padding-bottom:32px; }
@@ -508,18 +502,13 @@ export default function Homepage({ lang: externalLang, setLang: externalSetLang 
             <span><strong>{lang === "fa" ? "ریتمو" : "Rhythmo"}</strong><small>{t.appsPlatform}</small></span>
             <span className="preview-link">{t.appAction} ↗</span>
           </a>
-          <a className="app-preview layeh-preview reveal" href="#/apps">
-            <span className="layeh-mark" aria-hidden="true">L</span>
-            <span><strong>{t.layehName}</strong><small>{t.layehDesc}</small></span>
-            <span className="preview-link">{t.appsDetails} ↗</span>
-          </a>
         </section>
         <section className="section" id="prints">
           <h2 className="section-title reveal">{t.printsTitle}</h2>
           <a className="app-preview print-preview reveal" href="#/prints">
             <span className="prints-mark" aria-hidden="true">＋</span>
             <span><strong>{t.printsTitle}</strong><small>{t.printsIntro}</small></span>
-            <span className="preview-link">{lang === "fa" ? "دیدن مجموعه" : "View collection"} ↗</span>
+            <span className="preview-link">{t.printAction} ↗</span>
           </a>
         </section>
         <section className="section" id="skills">

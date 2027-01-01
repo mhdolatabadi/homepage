@@ -8,8 +8,6 @@ const TEXT = {
     copyright: "© Mohammad Hossein Dolatabadi — mhdolatabadi.ir",
     intro: "A private cloud music player for your personal library. Keep your files at original quality and listen across Android and the web.",
     action: "Open Rhythmo", featuresTitle: "Made for your own music",
-    layehTitle: "Layeh", layehStatus: "MVP · in development",
-    layehDesc: "A web MVP for quoting FDM 3D-print jobs from STL files using real slicer output.",
     features: ["Your music, kept at original quality", "Listen on Android and the web", "Background playback and shareable playlists"],
   },
   fa: {
@@ -18,8 +16,6 @@ const TEXT = {
     copyright: "© محمدحسین دولت‌آبادی — mhdolatabadi.ir",
     intro: "پخش‌کنندهٔ موسیقی ابری شخصی؛ کتابخانه‌ات را با کیفیت اصلی نگه دار و از اندروید یا وب به آن گوش کن.",
     action: "رفتن به ریتمو", featuresTitle: "برای موسیقی‌های خودت",
-    layehTitle: "لایه", layehStatus: "نسخهٔ MVP · در حال توسعه",
-    layehDesc: "پروژهٔ سفارش و قیمت‌گذاری پرینت FDM که برای برآورد، از خروجی اسلایسر واقعی فایل STL استفاده می‌کند.",
     features: ["نگهداری موسیقی با کیفیت اصلی", "گوش‌دادن در اندروید و وب", "پخش در پس‌زمینه و فهرست پخش اشتراکی"],
   },
 };
@@ -52,9 +48,6 @@ export default function AppsPage({ lang, setLang }) {
       .feature-list h2 { font-size:18px; margin:0 0 18px; }
       .feature-list ul { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; list-style:none; margin:0; padding:0; }
       .feature-list li { padding:18px; border:1px solid rgba(240,231,255,.1); border-radius:14px; color:#d5cede; line-height:1.7; background:rgba(255,255,255,.025); }
-      .other-project { margin-top:62px; padding:clamp(22px,4vw,38px); border:1px solid rgba(240,231,255,.1); border-radius:20px; background:linear-gradient(135deg,rgba(255,255,255,.04),rgba(255,255,255,.012)); }
-      .project-status { display:inline-block; color:#b9a1e8; font-size:12px; letter-spacing:.08em; margin:0 0 13px; }
-      .other-project p:last-child { max-width:62ch; color:#b8b0c2; line-height:1.85; margin:0; }
       .detail-footer { width:min(1040px,100%); margin:auto; padding:24px clamp(22px,7vw,104px) 40px; border-top:1px solid rgba(240,231,255,.1); color:#b8b0c2; font-size:12px; }
       @media(max-width:700px) { .detail-nav { align-items:flex-start; } .detail-links { gap:10px 14px; } .feature-list ul { grid-template-columns:1fr; } }
       @media(prefers-reduced-motion:reduce) { * { scroll-behavior:auto!important; transition:none!important; animation:none!important; } }
@@ -83,11 +76,6 @@ export default function AppsPage({ lang, setLang }) {
       <section className="feature-list">
         <h2>{t.featuresTitle}</h2>
         <ul>{t.features.map((feature) => <li key={feature}>{feature}</li>)}</ul>
-      </section>
-      <section className="other-project">
-        <p className="project-status">{t.layehStatus}</p>
-        <h2>{t.layehTitle}</h2>
-        <p>{t.layehDesc}</p>
       </section>
     </main>
     <footer className="detail-footer">{t.copyright}</footer>
